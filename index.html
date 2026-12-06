@@ -329,7 +329,7 @@ function renderSetup(){
     </ol>
     <p class="note">Ohne Vorschau übernimmt eine Person die Rolle des DJs: Sie schaut sich heimlich den Titel an und spielt ihn über Spotify oder YouTube ab.</p>
   </section>
-  <div class="row"><button class="primary" data-act="start" ${n<S.names.length*2+5||S.names.filter(x=>x.trim()).length<2?"disabled":""}>Spiel starten</button></div>
+  <div class="row"><button class="primary" data-act="start" ${n<S.names.length*2+5||S.names.filter(x=>x.trim()).length<2?"disabled":""}>Spiel starten</button><button data-act="share">📤 Spiel teilen</button></div>${shareMsg?`<p class="note" role="status">${shareMsg}</p>`:""}
   ${donateHTML("Gefällt dir «Jahrgang»? Das Spiel ist gratis und ohne Werbung. Wer mag, kann mir eine kleine Spende schicken.")}`;
 }
 
@@ -406,8 +406,23 @@ function renderWin(){
   <p class="lead">${S.target} Hits sauber in der richtigen Reihenfolge.</p></div><div class="vinyl spin" aria-hidden="true"><div class="label">★</div></div></header>
   <section class="panel"><div class="tl-wrap"><div class="tl">${sorted(w).map(i=>cardHTML(i)).join("")}</div></div></section>
   ${scoreHTML()}
-  <div class="row"><button class="primary" data-act="again">Nochmals mit denselben Leuten</button><button data-act="quit">Neues Spiel einrichten</button></div>
+  <div class="row"><button class="primary" data-act="again">Nochmals mit denselben Leuten</button><button data-act="quit">Neues Spiel einrichten</button><button data-act="share">📤 Spiel teilen</button></div>${shareMsg?`<p class="note" role="status">${shareMsg}</p>`:""}
   ${donateHTML("Hat euch das Spiel gefallen? Über eine kleine Spende freue ich mich sehr.")}`;
+}
+
+// ---------- Teilen ----------
+const SHARE_URL="https://regi69.github.io/jahrgang/";
+let shareMsg="";
+async function shareGame(){
+  const data={title:"Jahrgang – Das Musik-Partyspiel",text:"🎵 Hör rein, rate das Jahr und sortier die Hits in deine Zeitleiste. Gratis, direkt im Handy-Browser:",url:SHARE_URL};
+  try{
+    if(navigator.share){await navigator.share(data);shareMsg="";}
+    else{await navigator.clipboard.writeText(SHARE_URL);shareMsg="Link kopiert! Jetzt einfach in WhatsApp oder eine Nachricht einfügen.";}
+  }catch(e){
+    if(e&&e.name==="AbortError")return;
+    shareMsg=`Link zum Weitergeben: <b>${SHARE_URL}</b>`;
+  }
+  render();
 }
 
 // ---------- Eingaben ----------
@@ -417,6 +432,7 @@ app.addEventListener("click",e=>{
   else if(a==="del"){S.names.splice(+b.dataset.k,1)}
   else if(a==="target"){S.target=+b.dataset.t}
   else if(a==="dec"){const d=+b.dataset.d;S.decades=S.decades.includes(d)?S.decades.filter(x=>x!==d):[...S.decades,d];if(!S.decades.length)S.decades=[d]}
+  else if(a==="share"){shareGame();return}
   else if(a==="start"){start()}
   else if(a==="play"){playPreview();return}
   else if(a==="secret"){S.showSecret=!S.showSecret}
