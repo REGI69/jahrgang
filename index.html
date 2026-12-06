@@ -51,6 +51,13 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .primary{background:var(--amber);color:#2a1205;border-color:var(--amber);font-weight:800}
 .primary:hover:not(:disabled){background:#ffc56a}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#guide{max-width:560px;width:calc(100% - 32px);max-height:85vh;padding:0;border:1px solid var(--line);border-radius:20px;background:var(--bg2);color:var(--fg)}
+#guide::backdrop{background:rgba(10,4,16,.7)}
+#guide .g-in{padding:20px;display:flex;flex-direction:column;gap:8px}
+#guide h3{margin:10px 0 0;font-size:1.05rem;color:var(--amber)}
+#guide ol,#guide ul{margin:0;padding-left:1.3em;display:grid;gap:4px}
+#guide p{margin:0}
+#guide form{margin-top:14px}
 .panel{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px}
 
 /* Setup */
@@ -148,6 +155,39 @@ label.check input{width:20px;height:20px;accent-color:var(--amber)}
 
 </head>
 <body>
+<dialog id="guide" aria-labelledby="g-h">
+  <div class="g-in">
+    <h2 id="g-h" tabindex="-1" autofocus style="outline:none">📖 Anleitung</h2>
+    <h3>Starten</h3>
+    <ol>
+      <li>Namen der Mitspielenden eintragen (2 bis 10 Personen).</li>
+      <li>Wählen: Karten zum Sieg, Jahrzehnte, auf Wunsch nur deutschsprachige Songs.</li>
+      <li>Auf «Spiel starten» tippen.</li>
+    </ol>
+    <h3>Ein Zug</h3>
+    <ol>
+      <li>Alle beginnen mit einer aufgedeckten Karte und 2 Jetons.</li>
+      <li>Wer dran ist, tippt auf «Abspielen» und hört den Song.</li>
+      <li>Die Lücke in der eigenen Zeitleiste antippen, wo der Song vom Jahr her hingehört.</li>
+      <li>«Aufdecken»: Jahr und Albumcover erscheinen. Richtig gelegen? Dann gehört die Karte dir.</li>
+    </ol>
+    <h3>Jetons 🪙</h3>
+    <ul>
+      <li>Titel und Interpret richtig erraten: +1 Jeton (höchstens 5).</li>
+      <li>Einspruch: Andere setzen 1 Jeton und wählen eine andere Lücke. Haben sie recht, bekommen sie die Karte.</li>
+      <li>1 Jeton: Song überspringen. 3 Jetons: Karte kaufen.</li>
+    </ul>
+    <h3>Gewinnen 🏆</h3>
+    <p>Wer zuerst die gewählte Anzahl Karten richtig eingeordnet hat, gewinnt.</p>
+    <h3>Ohne Internet</h3>
+    <p>Eine Person ist DJ: Sie schaut heimlich auf den Titel und spielt den Song über Spotify oder YouTube ab.</p>
+    <h3>Als App aufs iPhone 📱</h3>
+    <p>In Safari auf <b>Teilen</b> tippen, dann <b>«Zum Home-Bildschirm»</b> und <b>«Hinzufügen»</b>.</p>
+    <h3>Weitersagen</h3>
+    <p>Mit «📤 Spiel teilen» den Link per WhatsApp oder Nachricht schicken.</p>
+    <form method="dialog"><button class="primary">Alles klar, zurück zum Spiel</button></form>
+  </div>
+</dialog>
 <div id="app"></div>
 <audio id="audio" preload="none"></audio>
 
@@ -329,7 +369,7 @@ function renderSetup(){
     </ol>
     <p class="note">Ohne Vorschau übernimmt eine Person die Rolle des DJs: Sie schaut sich heimlich den Titel an und spielt ihn über Spotify oder YouTube ab.</p>
   </section>
-  <div class="row"><button class="primary" data-act="start" ${n<S.names.length*2+5||S.names.filter(x=>x.trim()).length<2?"disabled":""}>Spiel starten</button><button data-act="share">📤 Spiel teilen</button></div>${shareMsg?`<p class="note" role="status">${shareMsg}</p>`:""}
+  <div class="row"><button class="primary" data-act="start" ${n<S.names.length*2+5||S.names.filter(x=>x.trim()).length<2?"disabled":""}>Spiel starten</button><button data-act="share">📤 Spiel teilen</button><button data-act="guide">📖 Anleitung</button></div>${shareMsg?`<p class="note" role="status">${shareMsg}</p>`:""}
   ${donateHTML("Gefällt dir «Jahrgang»? Das Spiel ist gratis und ohne Werbung. Wer mag, kann mir eine kleine Spende schicken.")}`;
 }
 
@@ -369,7 +409,7 @@ function renderTurn(){
       <button data-act="buy" ${p.tokens<3?"disabled":""}>Karte kaufen (3 Jetons)</button>
     </div>
   </section>
-  <div class="row"><button data-act="quit" class="chip">Spiel beenden</button></div>`;
+  <div class="row"><button data-act="guide" class="chip">📖 Anleitung</button><button data-act="quit" class="chip">Spiel beenden</button></div>`;
 }
 
 function renderReveal(){
@@ -433,6 +473,7 @@ app.addEventListener("click",e=>{
   else if(a==="target"){S.target=+b.dataset.t}
   else if(a==="dec"){const d=+b.dataset.d;S.decades=S.decades.includes(d)?S.decades.filter(x=>x!==d):[...S.decades,d];if(!S.decades.length)S.decades=[d]}
   else if(a==="share"){shareGame();return}
+  else if(a==="guide"){const g=document.getElementById("guide");if(g.showModal)g.showModal();else g.setAttribute("open","");g.scrollTop=0;return}
   else if(a==="start"){start()}
   else if(a==="play"){playPreview();return}
   else if(a==="secret"){S.showSecret=!S.showSecret}
